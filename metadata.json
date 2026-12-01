@@ -1,0 +1,6 @@
+{
+  "name": "Học Vui Mỗi Ngày - Lớp 7",
+  "description": "Nền tảng học tập thông minh chuẩn GDPT 2018 lớp 7 với 8 trò chơi giáo dục, chấm điểm bảo mật máy chủ, phân quyền 4 vai trò và trợ lý AI sinh câu hỏi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
