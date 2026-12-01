@@ -1,9 +1,9 @@
 import { handleLocalApiRequest } from './localRuntime';
 
-let memoryAccessToken: string | null = null;
-let staticFallbackActive = false;
-
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
+let memoryAccessToken: string | null = null;
+let staticFallbackActive = !API_BASE;
 
 export function setAuthToken(token: string | null): void {
   memoryAccessToken = token;
@@ -32,21 +32,19 @@ function isMissingBackendResponse(response: Response, text: string): boolean {
     contentType.includes('text/html') ||
     trimmed.startsWith('<!doctype') ||
     trimmed.startsWith('<html') ||
-    trimmed.startsWith('<HTML');
+    trimmed.startsWith('<HTML') ||
+    trimmed.startsWith('<style');
 
-  // SPA redirect rule caught /api/* and returned index.html with 200
   if (response.ok && looksLikeHtml) {
     return true;
   }
 
-  // Static hosts (Netlify / GitHub Pages / Vercel) return 404 or 405 with HTML or plain text
   if (response.status === 404 || response.status === 405) {
     if (looksLikeHtml || !contentType.includes('application/json')) {
       return true;
     }
     try {
       const parsed = JSON.parse(trimmed);
-      // Express API always returns a JSON object with an "error" field on 404
       if (typeof parsed !== 'object' || parsed === null || !('error' in parsed)) {
         return true;
       }
@@ -84,7 +82,7 @@ export async function apiRequest<T>(
     headers.set('Content-Type', 'application/json');
   }
   if (memoryAccessToken) {
-    headers.set('Authorization', `Bearer ${memoryAccessToken}`);
+    headers.set('Authorization', 'Bearer ' + memoryAccessToken);
   }
 
   let response: Response;
